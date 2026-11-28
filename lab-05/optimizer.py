@@ -7,9 +7,15 @@ MUTATION_PROBABILITY = 0.25
 MUTATION_SCALE = (0.10, 0.005)
 TOURNAMENT_SIZE = 3
 ELITE_COUNT = 2
-LOCAL_EVERY = 10
-LOCAL_NFE = 250
-LOCAL_SHARE = 0.20
+LOCAL_EVERY = 2
+LOCAL_NFE = 180
+LOCAL_SHARE = 0.65
+IMMIGRANTS = 12
+START_DISTANCE = 0.08
+AGREEMENT_DISTANCE = 1e-4
+AGREEMENT_RUNS = 8
+MIN_EXPLORATION = 1100
+INITIAL_STEP_CAP = 0.25
 DIFF_STEP = 1e-6
 GRAD_TOL = 1e-7
 STEP_TOL = 1e-10
@@ -106,7 +112,7 @@ def bfgs(evaluate, point, value, limit):
             inverse_hessian = identity.copy()
             direction = descent
 
-        step_size = 1.0
+        step_size = min(1.0, INITIAL_STEP_CAP / np.max(np.abs(direction)))
         while step_size >= 1e-12 and evaluate.nfe < limit:
             candidate = np.clip(point + step_size * direction, 0.0, 1.0)
             step = candidate - point
@@ -140,9 +146,37 @@ def bfgs(evaluate, point, value, limit):
     return point, value
 
 
-def tournament(rng, values):
-    contestants = rng.integers(len(values), size=TOURNAMENT_SIZE)
-    return contestants[np.argmin(values[contestants])]
+def tournament(rng, values, count):
+    contestants = rng.integers(len(values), size=(count, TOURNAMENT_SIZE))
+    winners = np.argmin(values[contestants], axis=1)
+    return contestants[np.arange(count), winners]
+
+
+def next_generation(points, values, count, immigrants, sigma, alpha, rng):
+    bred = count - immigrants
+    left = points[tournament(rng, values, bred)]
+    right = points[tournament(rng, values, bred)]
+    spread = alpha * np.abs(left - right)
+    children = rng.uniform(np.minimum(left, right) - spread,
+                           np.maximum(left, right) + spread)
+    mutation = rng.random((bred, 2)) < MUTATION_PROBABILITY
+    children += mutation * rng.normal(0.0, sigma, (bred, 2))
+    return np.vstack((np.clip(children, 0.0, 1.0), rng.random((immigrants, 2))))
+
+
+def local_candidate(points, values, starts, endpoints, polished_best):
+    for index in np.argsort(values, kind="stable"):
+        if not np.isfinite(values[index]):
+            break
+        point = points[index]
+        if values[index] < polished_best and all(
+            np.linalg.norm(point - other) > AGREEMENT_DISTANCE for other in endpoints
+        ):
+            return index
+        if all(np.linalg.norm(point - other) >= START_DISTANCE
+               for other in (*starts[-AGREEMENT_RUNS:], *endpoints[-AGREEMENT_RUNS:])):
+            return index
+    return None
 
 
 def genetic(evaluate, rng, pop, alpha, local_every, local_nfe, local_share):
@@ -151,45 +185,49 @@ def genetic(evaluate, rng, pop, alpha, local_every, local_nfe, local_share):
     values = np.array([evaluate(point) for point in points])
     local_budget = int(local_share * evaluate.limit)
     generation = 0
+    starts = []
+    endpoints = []
+    polished_best = np.inf
 
     while evaluate.nfe < evaluate.limit:
         ranked = np.argsort(values, kind="stable")
-        next_points = [points[index].copy() for index in ranked[:ELITE_COUNT]]
-        next_values = [values[index] for index in ranked[:ELITE_COUNT]]
+        elite = ranked[:ELITE_COUNT]
+        count = min(size - ELITE_COUNT, evaluate.limit - evaluate.nfe)
         progress = evaluate.nfe / evaluate.limit
         sigma = MUTATION_SCALE[0] * (MUTATION_SCALE[1] / MUTATION_SCALE[0]) ** progress
-
-        while len(next_points) < size and evaluate.nfe < evaluate.limit:
-            left = points[tournament(rng, values)]
-            right = points[tournament(rng, values)]
-            spread = alpha * np.abs(left - right)
-            child = rng.uniform(np.minimum(left, right) - spread,
-                                np.maximum(left, right) + spread)
-            mutation = rng.random(2) < MUTATION_PROBABILITY
-            child = np.clip(child + mutation * rng.normal(0.0, sigma, 2), 0.0, 1.0)
-            next_points.append(child)
-            next_values.append(evaluate(child))
-
-        points = np.asarray(next_points)
-        values = np.asarray(next_values)
+        immigrants = min(IMMIGRANTS, count // 3) if local_budget else 0
+        children = next_generation(points, values, count, immigrants, sigma, alpha, rng)
+        points = np.vstack((points[elite], children))
+        values = np.r_[values[elite], [evaluate(child) for child in children]]
         generation += 1
 
-        if generation % local_every == 0:
-            allowance = min(local_nfe, local_budget - evaluate.local_nfe,
-                            evaluate.limit - evaluate.nfe)
-            if allowance >= 5:
-                leader = np.argmin(values)
-                before = evaluate.nfe
-                point, value = bfgs(evaluate, points[leader], values[leader],
-                                    before + allowance)
-                used = evaluate.nfe - before
-                if used:
-                    evaluate.switches.append(before + 1)
-                    evaluate.local_nfe += used
-                    if evaluate.nfe < evaluate.limit:
-                        evaluate.switches.append(evaluate.nfe + 1)
-                if value < values[leader]:
-                    points[leader], values[leader] = point, value
+        allowance = min(local_nfe, local_budget - evaluate.local_nfe,
+                        evaluate.limit - evaluate.nfe)
+        if allowance < 5 or generation % local_every:
+            continue
+        leader = local_candidate(points, values, starts, endpoints, polished_best)
+        if leader is None:
+            continue
+        start = points[leader].copy()
+        before = evaluate.nfe
+        point, value = bfgs(evaluate, start, values[leader], before + allowance)
+        used = evaluate.nfe - before
+        evaluate.switches.append(before + 1)
+        evaluate.local_nfe += used
+        if value < values[leader]:
+            points[leader], values[leader] = point, value
+        starts.append(start)
+        endpoints.append(point)
+        polished_best = min(polished_best, value)
+
+        # Несколько пространственно разнесённых стартов сошлись в одну точку.
+        if evaluate.nfe >= MIN_EXPLORATION and len(endpoints) >= AGREEMENT_RUNS:
+            best = (evaluate.best_x - evaluate.low) / evaluate.width
+            if all(np.linalg.norm(endpoint - best) <= AGREEMENT_DISTANCE
+                   for endpoint in endpoints[-AGREEMENT_RUNS:]):
+                break
+        if evaluate.nfe < evaluate.limit:
+            evaluate.switches.append(evaluate.nfe + 1)
 
 
 def run_genetic(f, bounds, max_nfe, seed, pop, alpha, local_every, local_nfe, local_share):

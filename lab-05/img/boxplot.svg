@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="426" viewBox="0 0 750 426" role="img">
+<title>Распределение ошибок по запускам</title>
+<style>text{font-family:Arial,sans-serif;fill:#25394a}</style>
+<rect width="750" height="426" fill="white"/>
+<text x="375.0" y="28.0" font-size="19" text-anchor="middle">Распределение ошибок по запускам</text>
+<text x="70.0" y="52.0" font-size="12" text-anchor="start">Абсолютная ошибка, лог. шкала</text>
+<line x1="70.00" y1="347.00" x2="715.00" y2="347.00" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="351.0" font-size="12" text-anchor="end">1e-24</text>
+<line x1="70.00" y1="300.33" x2="715.00" y2="300.33" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="304.3" font-size="12" text-anchor="end">1e-20</text>
+<line x1="70.00" y1="253.67" x2="715.00" y2="253.67" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="257.7" font-size="12" text-anchor="end">1e-16</text>
+<line x1="70.00" y1="207.00" x2="715.00" y2="207.00" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="211.0" font-size="12" text-anchor="end">1e-12</text>
+<line x1="70.00" y1="160.33" x2="715.00" y2="160.33" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="164.3" font-size="12" text-anchor="end">1e-8</text>
+<line x1="70.00" y1="113.67" x2="715.00" y2="113.67" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="117.7" font-size="12" text-anchor="end">1e-4</text>
+<line x1="70.00" y1="67.00" x2="715.00" y2="67.00" stroke="#dce4ea" stroke-width="1" stroke-dasharray=""/>
+<text x="62.0" y="71.0" font-size="12" text-anchor="end">1e+0</text>
+<line x1="70.00" y1="113.67" x2="715.00" y2="113.67" stroke="#9c3d39" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="712.0" y="107.7" font-size="12" text-anchor="end">Порог 10⁻⁴</text>
+<line x1="177.00" y1="284.82" x2="177.00" y2="261.75" stroke="#124e83" stroke-width="1" stroke-dasharray=""/>
+<line x1="161.00" y1="284.82" x2="193.00" y2="284.82" stroke="#124e83" stroke-width="1" stroke-dasharray=""/>
+<line x1="161.00" y1="261.75" x2="193.00" y2="261.75" stroke="#124e83" stroke-width="1" stroke-dasharray=""/>
+<rect x="140" y="266.10" width="74" height="12.08" fill="white" stroke="#124e83" stroke-width="2"/>
+<line x1="140.00" y1="269.63" x2="214.00" y2="269.63" stroke="#124e83" stroke-width="2" stroke-dasharray=""/>
+<circle cx="177.00" cy="312.06" r="3" fill="white" stroke="#124e83" stroke-width="1.4"/>
+<circle cx="177.00" cy="303.61" r="3" fill="white" stroke="#124e83" stroke-width="1.4"/>
+<text x="177.0" y="373.0" font-size="14" text-anchor="middle">Гибрид</text>
+<line x1="391.00" y1="198.75" x2="391.00" y2="110.92" stroke="#b85817" stroke-width="1" stroke-dasharray=""/>
+<line x1="375.00" y1="198.75" x2="407.00" y2="198.75" stroke="#b85817" stroke-width="1" stroke-dasharray=""/>
+<line x1="375.00" y1="110.92" x2="407.00" y2="110.92" stroke="#b85817" stroke-width="1" stroke-dasharray=""/>
+<rect x="354" y="129.36" width="74" height="40.98" fill="white" stroke="#b85817" stroke-width="2"/>
+<line x1="354.00" y1="139.72" x2="428.00" y2="139.72" stroke="#b85817" stroke-width="2" stroke-dasharray=""/>
+<circle cx="391.00" cy="236.96" r="3" fill="white" stroke="#b85817" stroke-width="1.4"/>
+<circle cx="391.00" cy="244.50" r="3" fill="white" stroke="#b85817" stroke-width="1.4"/>
+<text x="391.0" y="373.0" font-size="14" text-anchor="middle">ГА BLX-α</text>
+<line x1="605.00" y1="265.44" x2="605.00" y2="264.81" stroke="#207563" stroke-width="1" stroke-dasharray=""/>
+<line x1="589.00" y1="265.44" x2="621.00" y2="265.44" stroke="#207563" stroke-width="1" stroke-dasharray=""/>
+<line x1="589.00" y1="264.81" x2="621.00" y2="264.81" stroke="#207563" stroke-width="1" stroke-dasharray=""/>
+<rect x="568" y="265.12" width="74" height="1.00" fill="white" stroke="#207563" stroke-width="2"/>
+<line x1="568.00" y1="265.24" x2="642.00" y2="265.24" stroke="#207563" stroke-width="2" stroke-dasharray=""/>
+<circle cx="605.00" cy="266.22" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="271.99" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="270.49" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="266.34" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="264.48" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="261.63" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="265.99" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="266.42" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="264.59" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<circle cx="605.00" cy="269.00" r="3" fill="white" stroke="#207563" stroke-width="1.4"/>
+<text x="605.0" y="373.0" font-size="14" text-anchor="middle">BFGS</text>
+<text x="376.0" y="405.0" font-size="12" text-anchor="middle">Квартили и усы 1,5 IQR рассчитаны на шкале log₁₀</text>
+</svg>

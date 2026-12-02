@@ -9,6 +9,12 @@
 - [Запуск экспериментов](run.py), [построение графиков](plots.py) и [зависимости](requirements.txt).
 - [Сходимость](img/convergence.svg), [распределение ошибок](img/boxplot.svg) и [траектории поиска](img/contours.svg).
 
+## Google Colab
+
+[Открыть ноутбук в Google Colab](https://colab.research.google.com/github/Doney888/methods-of-optimization/blob/main/lab-05/lab05.ipynb) · [Файл ноутбука](lab05.ipynb)
+
+Ноутбук содержит сохранённый вывод запуска, сравнительную таблицу и графики. Для повторного расчёта выбери «Среда выполнения → Выполнить все».
+
 ## Запуск
 
 Из каталога `lab-05`:
